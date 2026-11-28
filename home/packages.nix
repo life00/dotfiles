@@ -79,6 +79,7 @@ in
     # latex
     (texliveSmall.withPackages (
       ps: with ps; [
+        algorithm2e
         babel-russian
         babel-ukrainian
         biber
