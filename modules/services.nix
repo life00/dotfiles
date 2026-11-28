@@ -58,6 +58,43 @@ in
     enable = true;
     # x11-bell segfaults pipewire whenever sway's lazy Xwayland exits
     extraConfig.pipewire."10-no-x11-bell"."context.properties"."module.x11.bell" = false;
+    # a mono loopback stalls WirePlumber at startup
+    extraConfig.pipewire."20-virtual-mic"."context.modules" = [
+      {
+        name = "libpipewire-module-loopback";
+        args = {
+          "node.description" = "Virtual Mic";
+          "capture.props" = {
+            "node.name" = "virtual-mic-sink";
+            "node.description" = "Virtual Mic Sink";
+            "media.class" = "Audio/Sink";
+            "priority.session" = 0;
+          };
+          "playback.props" = {
+            "node.name" = "virtual-mic";
+            "media.class" = "Audio/Source";
+            "priority.session" = 0;
+          };
+        };
+      }
+      {
+        name = "libpipewire-module-loopback";
+        args = {
+          "node.description" = "Virtual Mic Monitor";
+          "capture.props" = {
+            "node.name" = "virtual-mic-monitor";
+            "stream.capture.sink" = true;
+            "target.object" = "virtual-mic-sink";
+            # else it falls back to the default sink's monitor and feeds back
+            "node.dont-reconnect" = true;
+          };
+          "playback.props" = {
+            "node.name" = "virtual-mic-monitor.out";
+            "node.passive" = true;
+          };
+        };
+      }
+    ];
   };
 
   # wireplumber hangs at shutdown

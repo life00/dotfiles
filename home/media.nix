@@ -4,6 +4,44 @@
   pkgs,
   ...
 }:
+let
+  # TTS and soundboard play into the virtual mic from modules/services.nix
+  sink = "virtual-mic-sink";
+  piperPort = "5002";
+  piper = pkgs.callPackage ../pkgs/piper { };
+
+  say = pkgs.writeShellApplication {
+    name = "say";
+    runtimeInputs = with pkgs; [
+      curl
+      jq
+      pipewire
+      gnugrep
+    ];
+    text = ''
+      text="''${*:-$(cat)}"
+      voice=en_US-ryan-high
+      grep -qP '\p{Cyrillic}' <<<"$text" && voice=ru_RU-denis-medium
+      jq -n --arg text "$text" --arg voice "$voice" '{$text, $voice}' |
+        curl -sf --json @- http://127.0.0.1:${piperPort}/synthesize |
+        pw-play --target "''${SAY_TARGET:-${sink}}" -
+    '';
+  };
+
+  soundboard = pkgs.writeShellApplication {
+    name = "soundboard";
+    runtimeInputs = with pkgs; [
+      findutils
+      pipewire
+      rofi
+    ];
+    text = ''
+      dir=${config.xdg.userDirs.music}/soundboard
+      file=$(find -L "$dir" -type f -printf '%P\n' | sort | rofi -dmenu -i -p ' soundboard ')
+      pw-play --target ${sink} "$dir/$file"
+    '';
+  };
+in
 {
   services.mpdris2-rs = {
     enable = true;
@@ -216,5 +254,26 @@
       datetimeformat = "%d.%m.%Y %H:%M";
       longdatetimeformat = "%d.%m.%Y %H:%M";
     };
+  };
+
+  home.packages = [
+    say
+    soundboard
+  ];
+
+  systemd.user.services.piper-tts = {
+    Unit.Description = "Piper TTS server";
+    Service = {
+      ExecStart = "${lib.getExe piper} --host 127.0.0.1 --port ${piperPort} -m ru_RU-denis-medium";
+      # loads the second voice and compiles the GPU shaders before the first real request
+      ExecStartPost = pkgs.writeShellScript "piper-tts-warmup" ''
+        for voice in ru_RU-denis-medium en_US-ryan-high; do
+          ${lib.getExe pkgs.curl} -sf -o /dev/null --retry 30 --retry-connrefused --retry-delay 1 \
+            --json "{\"voice\":\"$voice\",\"text\":\"test\"}" http://127.0.0.1:${piperPort}/synthesize
+        done
+      '';
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "default.target" ];
   };
 }

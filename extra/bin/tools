@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-chosen=$(printf '%s\n' '⏳  timer' '🖩  calculator ' '😄  emoji ' '💀  killer ' '🔒  lid lock-only ' | rofi -dmenu -p ' utilities ' -selected-row 0)
+chosen=$(printf '%s\n' '⏳  timer' '🖩  calculator ' '😄  emoji ' '💀  killer ' '🔒  lid lock-only ' '🗣️  say ' '🔊  soundboard ' | rofi -dmenu -p ' utilities ' -selected-row 0)
 case $chosen in
 *timer*) /home/user/.bin/timer ;;
 *calculator*) rofi -show calc -modi calc ;;
@@ -12,4 +12,6 @@ case $chosen in
     systemctl --user start lid-awake
   fi
   ;;
+*say*) text=$(rofi -dmenu -p ' say ') && say "$text" ;;
+*soundboard*) soundboard ;;
 esac

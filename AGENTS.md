@@ -14,7 +14,7 @@ NixOS flake for two laptops: `mb2020` (aarch64 Apple Silicon, active host, `appl
 ## Key Directories
 
 - `modules/`: system modules. `home/`: HM modules. `hosts/<name>/`: boot, hardware, host-only overrides.
-- `pkgs/`: `awecron`, `usbguard-gui`, `mindustry`, `quarto`, `ort-webgpu`, `snd-hda-macbookpro`.
+- `pkgs/`: `awecron`, `usbguard-gui`, `mindustry`, `quarto`, `ort-webgpu`, `piper`, `snd-hda-macbookpro`.
 - `extra/`: `nvim` (LazyVim), `lf`, `bin`, `awecron` jobs, `omp` (local omp package), `claude` (Claude Code mods, linked whole into `~/.cfg/claude/skills/` via `home.file` in `home/development.nix`: `programs.claude-code.plugins` symlinks `hooks/` out of the plugin dir, so Claude Code refuses their hooks), `swayfx`/`imv` patches used by overlays in `modules/packages.nix`.
 
 ## Development Commands
@@ -32,6 +32,7 @@ NixOS flake for two laptops: `mb2020` (aarch64 Apple Silicon, active host, `appl
   - `pkgs/awecron`, `pkgs/usbguard-gui`, `pkgs/snd-hda-macbookpro`.
   - ponytail, three separate pins: omp `fetchFromGitHub` and the claude-code plugin `fetchFromGitHub` in `home/development.nix`, and the opencode `#v…` URL in `hosts/mb2017/home.nix`.
   - The fairydust kernel patches in `hosts/mb2020/boot.nix`. Re-pin these on every `apple-silicon` bump.
+  - Piper voices in `pkgs/piper`: one HF `piper-voices` rev shared by all voices, plus a hash per file.
 - Overlays with a `FIXME` removal condition live in `modules/packages.nix`.
 - Host-only changes go in `hosts/mb2017/`. Never edit shared modules for this; use these overrides instead:
   - `disabledModules` (it silently ignores paths that match nothing).
@@ -55,6 +56,10 @@ NixOS flake for two laptops: `mb2020` (aarch64 Apple Silicon, active host, `appl
   - `update` is the daily job. It restores `flake.lock` afterwards and leaves the worktree clean.
   - `apply` is the waybar click. It updates, rebuilds (doas password prompt), then commits `flake.lock`.
   - awecron runs as root with a minimal `PATH`. Restart the service after changing jobs.
+- Virtual mic: `20-virtual-mic` in `modules/services.nix`, plus `say`/`soundboard`/`piper-tts` in `home/media.nix` (server built by `pkgs/piper`):
+  - Producers (`say`, `soundboard`, anything new) play into `virtual-mic-sink`; apps record from "Virtual Mic", and a monitor loopback copies it to the default output. Never make Virtual Mic the default source.
+  - Keep the loopbacks stereo: `audio.position = [ "MONO" ]` stalls WirePlumber at startup (no defaults, no Asahi DSP filters, nothing links).
+  - `say` POSTs to the `piper-tts` user service (127.0.0.1:5002). On aarch64 `pkgs/piper` uses the GPU through `pkgs/ort-webgpu`; elsewhere (mb2017) it runs on CPU, gated by `isAarch64`.
 - `home/development.nix` + `home/shell.nix` (omp):
   - `PI_CONFIG_FILES=~/.cfg/omp/nix.yml` is an HM overlay that overrides omp's in-app settings.
   - Keep `modelRoles` out of `nix.yml`; roles come from `modelPresets`.
