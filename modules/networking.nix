@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   # minimal network manager config
   networking.networkmanager = {
@@ -7,6 +7,7 @@
     wifi.powersave = false;
     # new random mac on every wifi activation
     wifi.macAddress = "random";
+    plugins = [ pkgs.networkmanager-openvpn ];
   };
 
   networking.firewall = {
