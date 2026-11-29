@@ -74,6 +74,7 @@ in
     ffmpeg
     ncmpcpp
     pavucontrol
+    helvum
     playerctl
 
     # latex

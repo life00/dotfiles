@@ -119,6 +119,7 @@ in
     ffmpeg
     ncmpcpp
     pavucontrol
+    helvum
     playerctl
 
     # gui apps
