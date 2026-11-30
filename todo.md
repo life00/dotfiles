@@ -1,1 +1,2 @@
 - [ ] neural engine: https://github.com/allbilly/ane
+- [ ] https://github.com/nix-community/nixos-apple-silicon/discussions/524
