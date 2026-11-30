@@ -56,6 +56,15 @@ nix flake update nixpkgs home-manager catppuccin disko   # general
 nix flake update apple-silicon                           # kernel only
 ```
 
+### Live USB
+
+```sh
+nix build --impure .#installer
+doas dd if=result/iso/nixos-*.iso of=/dev/sdX bs=4M status=progress conv=fsync
+```
+
+Uses the apple-silicon installer with mb2020 kernel to create Live USB.
+
 ### Install mb2020
 
 1. Follow the [nixos-apple-silicon](https://github.com/nix-community/nixos-apple-silicon/blob/main/docs/uefi-standalone.md) guide to install m1n1 + U-Boot and boot the NixOS installer

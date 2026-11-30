@@ -54,5 +54,22 @@
           ./hosts/mb2020
         ];
       };
+      # live usb with the mb2020 kernel, so it matches the DTBs m1n1 loads from the ESP
+      packages.aarch64-linux.installer = apple-silicon.lib.mkInstallerBootstrapCustom {
+        system = "aarch64-linux";
+        extraModules = [
+          (
+            { lib, pkgs, ... }:
+            {
+              boot.kernelPackages = lib.mkForce self.nixosConfigurations.mb2020.config.boot.kernelPackages;
+              boot.initrd.allowMissingModules = true;
+              environment.systemPackages = with pkgs; [
+                git
+                rsync
+              ];
+            }
+          )
+        ];
+      };
     };
 }
