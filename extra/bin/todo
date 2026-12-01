@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# open markdown todos as path:line:text, newest files first, text highlighted by bat
+# usage: todo [path...]  (default: ~/doc ~/tmp, printed relative to ~)
+
+[ $# -gt 0 ] || { cd ~ && set -- doc tmp; }
+
+out=$(rg --no-heading --with-filename --line-number --color=never --sortr=modified \
+  --glob '*.md' '^\s*[-*] \[ \] ' -- "$@") || exit
+
+# bat highlights the text as one markdown stream; blank lines between todos stop
+# an unclosed * or ` from bleeding into the next one
+paste -d '' \
+  <(sed -E 's/^([^:]*):([0-9]+):.*/\x1b[35m\1\x1b[0m:\x1b[32m\2\x1b[0m:/' <<<"$out") \
+  <(sed -E 's/^[^:]*:[0-9]+://' <<<"$out" | sed G |
+    bat --language=md --color=always --style=plain | awk 'NR % 2')

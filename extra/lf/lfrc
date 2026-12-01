@@ -290,12 +290,7 @@ cmd fzf_search ${{
 
 # fzf todo
 cmd fzf_todo ${{
-    cmd="rg --glob '*.md' --hidden --column --line-number --no-heading --color=always --colors 'match:none' --colors 'match:fg:184,192,224' --smart-case"
-    
-    fzf --ansi --disabled --layout=reverse --header="Search in files" --delimiter=: \
-        --bind="start:reload($cmd -- '\- \[ \] .*{q}')" \
-        --bind="change:reload($cmd -- '\- \[ \] .*{q}')" \
-        \
+    todo . | fzf --ansi --layout=reverse --header="Todos" --delimiter=: --nth=3.. \
         --bind='ctrl-/:toggle-preview' \
         \
         --bind='enter:become(lf -remote "send $id select \"$(printf "%s" {1} | sed '\''s/\\/\\\\/g;s/"/\\"/g'\'')\"" && $EDITOR +{2} {1})' \
