@@ -148,14 +148,14 @@
     worktree = {
       onExit = "ask";
     };
-    advisor.enabled = true;
+    advisor.enabled = false;
     modelPresets = {
-      opencode-go.modelRoles = {
-        default = "opencode-go/deepseek-v4.1-flash:max";
-        task = "opencode-go/deepseek-v4.1-flash:max";
-        smol = "opencode-go/deepseek-v4.1-flash:max";
+      openrouter.modelRoles = {
+        default = "openrouter/deepseek/deepseek-v4.1-flash:max";
+        task = "openrouter/deepseek/deepseek-v4.1-flash:max";
+        smol = "openrouter/deepseek/deepseek-v4.1-flash:max";
         slow = "opencode-go/gemini-4-argon:xhigh";
-        advisor = "opencode-go/deepseek-v4.1-flash:max";
+        advisor = "openrouter/deepseek/deepseek-v4.1-flash:max";
         web = "web/exa";
       };
     };
