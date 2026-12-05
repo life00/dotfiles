@@ -71,6 +71,12 @@ in
       ) fairydust
       ++ [
         {
+          # suspend fails with -EINVAL once dcpext keeps a stale valid_mode after
+          # a failed modeset on an unplugged port; let commits that keep the crtc off through
+          name = "dcp inactive check";
+          patch = ./dcp-inactive-check.patch;
+        }
+        {
           # what arm64 defconfig leaves off but this system loads
           name = "mb2020 config";
           patch = null;
