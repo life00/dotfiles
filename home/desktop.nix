@@ -244,6 +244,9 @@
           xkb_options = "caps:escape_shifted_capslock";
           natural_scroll = "enabled";
         };
+        "type:touchpad" = {
+          dwt = "disabled";
+        };
       };
 
       seat.seat0 = {
